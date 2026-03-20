@@ -1,111 +1,90 @@
-"""DevCoach core functionality for analyzing and improving code."""
+"""DevCoach AI - Intelligent code review and improvement suggestions."""
 
-from dataclasses import dataclass
 from typing import List, Dict, Optional
 import ast
 import re
 
-@dataclass
-class CodeSuggestion:
-    """Represents a specific suggestion for code improvement."""
-    line_number: int
-    suggestion: str
-    severity: str  # 'high', 'medium', 'low'
-    category: str  # 'style', 'performance', 'security', 'maintainability'
-    original_code: str
-    improved_code: Optional[str] = None
-
-class CodeAnalyzer:
-    """Core analyzer for providing intelligent code improvement suggestions."""
-
+class DevCoach:
     def __init__(self):
         self.patterns = {
-            'security': [
-                (r'eval\(', 'Avoid using eval() as it can execute arbitrary code'),
-                (r'exec\(', 'Avoid using exec() for security reasons'),
-                (r'(?<!\w)input\(', 'Consider validating user input for security')
-            ],
-            'performance': [
-                (r'for\s+\w+\s+in\s+range\(len\(', 'Use enumerate() instead of range(len())'),
-                (r'\.\w+\(\)\s*\.\w+\(\)', 'Chain method calls may indicate opportunity for optimization')
-            ],
-            'style': [
-                (r'\s{2,}#', 'Maintain single space before inline comments'),
-                (r'(?<!\w)print\(', 'Consider using logging for better debugging')
-            ]
+            'magic_numbers': r'\b\d+\b',
+            'long_functions': None,  # Handled by AST
+            'complex_conditions': r'if.*and.*or|if.*or.*and'
         }
-
-    def analyze_code(self, code: str) -> List[CodeSuggestion]:
-        """Analyze code and return a list of suggestions for improvement."""
+        
+    def analyze_code(self, code: str) -> List[Dict]:
+        """Analyze code and return improvement suggestions with examples."""
         suggestions = []
-        lines = code.split('\n')
-
-        # Basic pattern matching
-        for line_num, line in enumerate(lines, 1):
-            for category, patterns in self.patterns.items():
-                for pattern, message in patterns:
-                    if re.search(pattern, line):
-                        suggestions.append(
-                            CodeSuggestion(
-                                line_number=line_num,
-                                suggestion=message,
-                                severity='medium',
-                                category=category,
-                                original_code=line.strip()
-                            )
-                        )
-
-        # AST-based analysis
+        
+        # Parse code into AST
         try:
             tree = ast.parse(code)
-            suggestions.extend(self._analyze_ast(tree, lines))
         except SyntaxError:
-            pass  # Skip AST analysis for invalid syntax
-
+            return [{"type": "error", "message": "Invalid Python syntax"}]
+            
+        # Check for magic numbers
+        magic_numbers = self._find_magic_numbers(code)
+        if magic_numbers:
+            suggestions.append({
+                "type": "magic_numbers",
+                "message": "Consider replacing magic numbers with named constants",
+                "locations": magic_numbers,
+                "example": "# Before:\nif count > 42:\n\n# After:\nMAX_COUNT = 42\nif count > MAX_COUNT:"
+            })
+            
+        # Check function lengths
+        long_funcs = self._find_long_functions(tree)
+        if long_funcs:
+            suggestions.append({
+                "type": "long_functions",
+                "message": "Consider breaking down long functions",
+                "functions": long_funcs,
+                "example": "# Before:\ndef long_function():\n    # 50+ lines\n\n# After:\ndef long_function():\n    step_one()\n    step_two()\n    step_three()"
+            })
+            
+        # Check complex conditions
+        complex_conds = self._find_complex_conditions(code)
+        if complex_conds:
+            suggestions.append({
+                "type": "complex_conditions",
+                "message": "Consider simplifying complex conditions",
+                "locations": complex_conds,
+                "example": "# Before:\nif a and b or c and d:\n\n# After:\nis_first_valid = a and b\nis_second_valid = c and d\nif is_first_valid or is_second_valid:"
+            })
+            
         return suggestions
-
-    def _analyze_ast(self, tree: ast.AST, lines: List[str]) -> List[CodeSuggestion]:
-        """Perform deeper analysis using AST."""
-        suggestions = []
+    
+    def _find_magic_numbers(self, code: str) -> List[str]:
+        """Find magic numbers in code."""
+        matches = re.finditer(self.patterns['magic_numbers'], code)
+        return [match.group() for match in matches if match.group().isdigit()]
+    
+    def _find_long_functions(self, tree: ast.AST, threshold: int = 50) -> List[str]:
+        """Find functions longer than threshold lines."""
+        long_functions = []
         for node in ast.walk(tree):
-            # Check for complex functions
             if isinstance(node, ast.FunctionDef):
-                if len(node.body) > 20:
-                    suggestions.append(
-                        CodeSuggestion(
-                            line_number=node.lineno,
-                            suggestion='Consider breaking down complex function into smaller ones',
-                            severity='high',
-                            category='maintainability',
-                            original_code=lines[node.lineno-1].strip()
-                        )
-                    )
-
-            # Check for nested loops
-            if isinstance(node, (ast.For, ast.While)):
-                for child in ast.walk(node):
-                    if isinstance(child, (ast.For, ast.While)) and child is not node:
-                        suggestions.append(
-                            CodeSuggestion(
-                                line_number=child.lineno,
-                                suggestion='Nested loops detected. Consider refactoring for better performance',
-                                severity='medium',
-                                category='performance',
-                                original_code=lines[child.lineno-1].strip()
-                            )
-                        )
-                        break
-
-        return suggestions
-
-    def suggest_improvements(self, code: str) -> Dict[str, List[CodeSuggestion]]:
-        """Analyze code and return categorized suggestions."""
+                if len(node.body) > threshold:
+                    long_functions.append(node.name)
+        return long_functions
+    
+    def _find_complex_conditions(self, code: str) -> List[str]:
+        """Find complex conditional statements."""
+        matches = re.finditer(self.patterns['complex_conditions'], code)
+        return [match.group() for match in matches]
+    
+    def suggest_improvements(self, code: str) -> str:
+        """Generate human-readable improvement suggestions."""
         suggestions = self.analyze_code(code)
-        categorized = {}
-        
+        if not suggestions:
+            return "No immediate improvements suggested."
+            
+        output = []
         for suggestion in suggestions:
-            if suggestion.category not in categorized:
-                categorized[suggestion.category] = []
-            categorized[suggestion.category].append(suggestion)
-
-        return categorized
+            output.append(f"\n=== {suggestion['type'].replace('_', ' ').title()} ===\n")
+            output.append(suggestion['message'])
+            if 'example' in suggestion:
+                output.append(f"\nExample:\n{suggestion['example']}")
+            output.append("\n")
+            
+        return '\n'.join(output)
