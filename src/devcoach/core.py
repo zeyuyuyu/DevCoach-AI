@@ -1,119 +1,111 @@
-"""DevCoach AI - Intelligent Code Review and Development Assistant"""
+"""DevCoach core functionality for analyzing and improving code."""
 
-import ast
-import typing
 from dataclasses import dataclass
-from enum import Enum
-
-class CodeIssueType(Enum):
-    STYLE = "style"
-    COMPLEXITY = "complexity" 
-    SECURITY = "security"
-    PERFORMANCE = "performance"
-    MAINTAINABILITY = "maintainability"
+from typing import List, Dict, Optional
+import ast
+import re
 
 @dataclass
-class CodeIssue:
-    type: CodeIssueType
+class CodeSuggestion:
+    """Represents a specific suggestion for code improvement."""
     line_number: int
-    message: str
-    severity: int  # 1-5 scale
     suggestion: str
+    severity: str  # 'high', 'medium', 'low'
+    category: str  # 'style', 'performance', 'security', 'maintainability'
+    original_code: str
+    improved_code: Optional[str] = None
 
-class DevCoach:
+class CodeAnalyzer:
+    """Core analyzer for providing intelligent code improvement suggestions."""
+
     def __init__(self):
-        self.issues = []
-    
-    def analyze_code(self, code: str) -> typing.List[CodeIssue]:
-        """Analyze code and return list of identified issues with suggestions."""
-        self.issues = []
+        self.patterns = {
+            'security': [
+                (r'eval\(', 'Avoid using eval() as it can execute arbitrary code'),
+                (r'exec\(', 'Avoid using exec() for security reasons'),
+                (r'(?<!\w)input\(', 'Consider validating user input for security')
+            ],
+            'performance': [
+                (r'for\s+\w+\s+in\s+range\(len\(', 'Use enumerate() instead of range(len())'),
+                (r'\.\w+\(\)\s*\.\w+\(\)', 'Chain method calls may indicate opportunity for optimization')
+            ],
+            'style': [
+                (r'\s{2,}#', 'Maintain single space before inline comments'),
+                (r'(?<!\w)print\(', 'Consider using logging for better debugging')
+            ]
+        }
+
+    def analyze_code(self, code: str) -> List[CodeSuggestion]:
+        """Analyze code and return a list of suggestions for improvement."""
+        suggestions = []
+        lines = code.split('\n')
+
+        # Basic pattern matching
+        for line_num, line in enumerate(lines, 1):
+            for category, patterns in self.patterns.items():
+                for pattern, message in patterns:
+                    if re.search(pattern, line):
+                        suggestions.append(
+                            CodeSuggestion(
+                                line_number=line_num,
+                                suggestion=message,
+                                severity='medium',
+                                category=category,
+                                original_code=line.strip()
+                            )
+                        )
+
+        # AST-based analysis
         try:
             tree = ast.parse(code)
-            self._check_complexity(tree)
-            self._check_style(code)
-            self._check_security(tree)
-            return self.issues
+            suggestions.extend(self._analyze_ast(tree, lines))
         except SyntaxError:
-            self.issues.append(
-                CodeIssue(
-                    type=CodeIssueType.STYLE,
-                    line_number=1,
-                    message="Invalid Python syntax",
-                    severity=5,
-                    suggestion="Fix syntax errors before continuing analysis"
-                )
-            )
-            return self.issues
+            pass  # Skip AST analysis for invalid syntax
 
-    def _check_complexity(self, tree: ast.AST) -> None:
-        """Analyze code complexity metrics."""
+        return suggestions
+
+    def _analyze_ast(self, tree: ast.AST, lines: List[str]) -> List[CodeSuggestion]:
+        """Perform deeper analysis using AST."""
+        suggestions = []
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                # Check function length
+            # Check for complex functions
+            if isinstance(node, ast.FunctionDef):
                 if len(node.body) > 20:
-                    self.issues.append(
-                        CodeIssue(
-                            type=CodeIssueType.COMPLEXITY,
+                    suggestions.append(
+                        CodeSuggestion(
                             line_number=node.lineno,
-                            message=f"Function '{node.name}' is too long",
-                            severity=3,
-                            suggestion="Consider breaking into smaller functions"
+                            suggestion='Consider breaking down complex function into smaller ones',
+                            severity='high',
+                            category='maintainability',
+                            original_code=lines[node.lineno-1].strip()
                         )
                     )
 
-    def _check_style(self, code: str) -> None:
-        """Check code style and formatting."""
-        lines = code.split('\n')
-        for i, line in enumerate(lines, 1):
-            if len(line.strip()) > 88:
-                self.issues.append(
-                    CodeIssue(
-                        type=CodeIssueType.STYLE,
-                        line_number=i,
-                        message="Line too long",
-                        severity=1,
-                        suggestion="Keep lines under 88 characters"
-                    )
-                )
-
-    def _check_security(self, tree: ast.AST) -> None:
-        """Check for common security issues."""
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Call):
-                if getattr(node.func, 'id', '') == 'eval':
-                    self.issues.append(
-                        CodeIssue(
-                            type=CodeIssueType.SECURITY,
-                            line_number=node.lineno,
-                            message="Use of eval() detected",
-                            severity=5,
-                            suggestion="Avoid using eval() as it can execute arbitrary code"
+            # Check for nested loops
+            if isinstance(node, (ast.For, ast.While)):
+                for child in ast.walk(node):
+                    if isinstance(child, (ast.For, ast.While)) and child is not node:
+                        suggestions.append(
+                            CodeSuggestion(
+                                line_number=child.lineno,
+                                suggestion='Nested loops detected. Consider refactoring for better performance',
+                                severity='medium',
+                                category='performance',
+                                original_code=lines[child.lineno-1].strip()
+                            )
                         )
-                    )
+                        break
 
-    def get_summary(self) -> str:
-        """Get a summary of all issues found."""
-        if not self.issues:
-            return "No issues found. Great job!"
-        
-        summary = ["Code Analysis Summary:"]
-        for issue_type in CodeIssueType:
-            type_issues = [i for i in self.issues if i.type == issue_type]
-            if type_issues:
-                summary.append(f"\n{issue_type.value.title()} Issues: {len(type_issues)}")
-        
-        return '\n'.join(summary)
+        return suggestions
 
-    def suggest_improvements(self) -> str:
-        """Provide actionable suggestions for improvement."""
-        if not self.issues:
-            return "Code looks good! No improvements suggested."
+    def suggest_improvements(self, code: str) -> Dict[str, List[CodeSuggestion]]:
+        """Analyze code and return categorized suggestions."""
+        suggestions = self.analyze_code(code)
+        categorized = {}
         
-        suggestions = ["Suggested Improvements:"]
-        for issue in sorted(self.issues, key=lambda x: x.severity, reverse=True):
-            suggestions.append(
-                f"\n[Line {issue.line_number}] {issue.message}\n"
-                f"Suggestion: {issue.suggestion}"
-            )
-        
-        return '\n'.join(suggestions)
+        for suggestion in suggestions:
+            if suggestion.category not in categorized:
+                categorized[suggestion.category] = []
+            categorized[suggestion.category].append(suggestion)
+
+        return categorized
