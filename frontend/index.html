@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevCoach AI - Your Personal Programming Mentor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, #00b4d8, #48cae4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #00b4d8;
+        }
+
+        .code-editor {
+            background: #1e1e2e;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: monospace;
+            height: 300px;
+            resize: none;
+            width: 100%;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00b4d8, #48cae4);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .achievements {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .achievement {
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+        }
+
+        .achievement.unlocked {
+            background: linear-gradient(45deg, #ffd700, #ffa500);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">DevCoach AI</div>
+            <button class="btn">Connect IDE</button>
+        </nav>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>Your Progress</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">42</div>
+                        <div>Problems Solved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">7</div>
+                        <div>Day Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">85%</div>
+                        <div>Success Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div>Achievements</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem">Achievements</h3>
+                <div class="achievements">
+                    <div class="achievement unlocked" title="First Solution">🎯</div>
+                    <div class="achievement unlocked" title="3 Day Streak">🔥</div>
+                    <div class="achievement unlocked" title="Code Master">⭐</div>
+                    <div class="achievement" title="Bug Hunter">🐛</div>
+                    <div class="achievement" title="Performance Guru">⚡</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Current Challenge</h2>
+                <p style="margin: 1rem 0">Optimize this function for better performance:</p>
+                <textarea class="code-editor">def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n-1) + fibonacci(n-2)
+
+# Your optimized solution here</textarea>
+                <button class="btn pulse" style="margin-top: 1rem">Get AI Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelector('.btn.pulse').addEventListener('click', () => {
+            alert('Analyzing your code... Feature coming soon!');
+        });
+
+        // Add hover effects to achievements
+        document.querySelectorAll('.achievement').forEach(achievement => {
+            achievement.addEventListener('mouseover', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            achievement.addEventListener('mouseout', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
