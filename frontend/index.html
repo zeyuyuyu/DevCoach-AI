@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevCoach AI - Your Personal Programming Mentor</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>DevCoach AI - Your Personal Coding Mentor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -25,185 +25,209 @@
             padding: 2rem;
         }
 
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-out;
         }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 600;
-            background: linear-gradient(45deg, #00b4d8, #48cae4);
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #4CAF50, #2196F3);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .dashboard {
             display: grid;
-            grid-template-columns: 1fr 2fr;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 2rem;
-            margin-top: 2rem;
+            margin-bottom: 3rem;
         }
 
         .card {
-            background: rgba(255,255,255,0.05);
-            border-radius: 10px;
-            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
             transition: transform 0.3s ease;
+            cursor: pointer;
         }
 
         .card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-10px);
         }
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+        .card h3 {
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #2196F3);
+            width: 75%;
+            animation: progressFill 1.5s ease-out;
+        }
+
+        .chat-interface {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        .ai-message {
+            background: rgba(76, 175, 80, 0.2);
+            margin-right: 20%;
+        }
+
+        .user-message {
+            background: rgba(33, 150, 243, 0.2);
+            margin-left: 20%;
+        }
+
+        .chat-input {
+            display: flex;
             gap: 1rem;
         }
 
-        .stat-card {
-            background: rgba(255,255,255,0.1);
-            border-radius: 8px;
+        input[type="text"] {
+            flex: 1;
             padding: 1rem;
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 600;
-            color: #00b4d8;
-        }
-
-        .code-editor {
-            background: #1e1e2e;
-            border-radius: 10px;
-            padding: 1rem;
-            font-family: monospace;
-            height: 300px;
-            resize: none;
-            width: 100%;
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .btn {
-            background: linear-gradient(45deg, #00b4d8, #48cae4);
             border: none;
-            padding: 0.8rem 1.5rem;
-            color: white;
-            border-radius: 5px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #4CAF50, #2196F3);
+            color: #fff;
             cursor: pointer;
             transition: transform 0.2s ease;
         }
 
-        .btn:hover {
+        button:hover {
             transform: scale(1.05);
         }
 
-        .achievements {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .achievement {
-            background: rgba(255,255,255,0.1);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            position: relative;
+        @keyframes progressFill {
+            from { width: 0; }
         }
 
-        .achievement.unlocked {
-            background: linear-gradient(45deg, #ffd700, #ffa500);
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite;
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <nav>
-            <div class="logo">DevCoach AI</div>
-            <button class="btn">Connect IDE</button>
-        </nav>
+        <div class="header">
+            <h1>DevCoach AI</h1>
+            <p>Your Personal AI Programming Mentor</p>
+        </div>
 
         <div class="dashboard">
             <div class="card">
-                <h2>Your Progress</h2>
-                <div class="stats">
-                    <div class="stat-card">
-                        <div class="stat-value">42</div>
-                        <div>Problems Solved</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">7</div>
-                        <div>Day Streak</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">85%</div>
-                        <div>Success Rate</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">3</div>
-                        <div>Achievements</div>
-                    </div>
+                <h3>Learning Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
                 </div>
-
-                <h3 style="margin-top: 2rem">Achievements</h3>
-                <div class="achievements">
-                    <div class="achievement unlocked" title="First Solution">🎯</div>
-                    <div class="achievement unlocked" title="3 Day Streak">🔥</div>
-                    <div class="achievement unlocked" title="Code Master">⭐</div>
-                    <div class="achievement" title="Bug Hunter">🐛</div>
-                    <div class="achievement" title="Performance Guru">⚡</div>
-                </div>
+                <p>75% Complete</p>
             </div>
 
             <div class="card">
-                <h2>Current Challenge</h2>
-                <p style="margin: 1rem 0">Optimize this function for better performance:</p>
-                <textarea class="code-editor">def fibonacci(n):
-    if n <= 1:
-        return n
-    return fibonacci(n-1) + fibonacci(n-2)
+                <h3>Skills Mastered</h3>
+                <p>Python Basics</p>
+                <p>Data Structures</p>
+                <p>Algorithms</p>
+            </div>
 
-# Your optimized solution here</textarea>
-                <button class="btn pulse" style="margin-top: 1rem">Get AI Feedback</button>
+            <div class="card">
+                <h3>Next Challenges</h3>
+                <p>Advanced OOP Concepts</p>
+                <p>Design Patterns</p>
+            </div>
+        </div>
+
+        <div class="chat-interface">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai-message">
+                    Hello! I'm your DevCoach AI. How can I help you improve your coding skills today?
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Ask me anything about programming...">
+                <button onclick="sendMessage()">Send</button>
             </div>
         </div>
     </div>
 
     <script>
-        document.querySelector('.btn.pulse').addEventListener('click', () => {
-            alert('Analyzing your code... Feature coming soon!');
-        });
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            if (input.value.trim() === '') return;
 
-        // Add hover effects to achievements
-        document.querySelectorAll('.achievement').forEach(achievement => {
-            achievement.addEventListener('mouseover', function() {
-                this.style.transform = 'scale(1.1)';
-            });
-            achievement.addEventListener('mouseout', function() {
-                this.style.transform = 'scale(1)';
-            });
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user-message';
+            userMessage.textContent = input.value;
+            messagesContainer.appendChild(userMessage);
+
+            // Simulate AI response
+            setTimeout(() => {
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message ai-message';
+                aiMessage.textContent = 'I understand you want to learn about "' + input.value + '". Let me help you with that!';
+                messagesContainer.appendChild(aiMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+
+            input.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Allow sending message with Enter key
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
         });
     </script>
 </body>
