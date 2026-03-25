@@ -3,207 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevCoach AI - Your Personal Programming Mentor</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #6366f1;
-            --secondary: #4f46e5;
-            --dark: #1e1b4b;
-            --light: #f5f5f5;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--dark), #2d2b5a);
-            color: var(--light);
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .logo {
-            font-size: 2.5rem;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 1rem;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        .chat-container {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 1rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
-
-        .chat-messages {
-            height: 400px;
-            overflow-y: auto;
-            margin-bottom: 1rem;
-            padding: 1rem;
-        }
-
-        .message {
-            padding: 1rem;
-            margin: 0.5rem 0;
-            border-radius: 0.5rem;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        .user-message {
-            background: var(--primary);
-            margin-left: 2rem;
-        }
-
-        .ai-message {
-            background: rgba(255, 255, 255, 0.2);
-            margin-right: 2rem;
-        }
-
-        .input-container {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .chat-input {
-            flex: 1;
-            padding: 1rem;
-            border: none;
-            border-radius: 0.5rem;
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--light);
-            font-size: 1rem;
-        }
-
-        .send-btn {
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 0.5rem;
-            background: var(--primary);
-            color: var(--light);
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .send-btn:hover {
-            transform: scale(1.05);
-            background: var(--secondary);
-        }
-
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .metric-card {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1.5rem;
-            border-radius: 0.5rem;
-            text-align: center;
-        }
-
-        .metric-value {
-            font-size: 2rem;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        @keyframes slideIn {
-            from { transform: translateX(-20px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-    </style>
+    <title>DevCoach AI - Level Up Your Coding!</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 </head>
-<body>
-    <div class="container">
-        <header class="header">
-            <div class="logo">⚡ DevCoach AI</div>
-            <p>Your Personal Programming Mentor</p>
-        </header>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen text-white">
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none"></div>
+    
+    <!-- Floating Achievement Notifications -->
+    <div id="achievements" class="fixed top-4 right-4 z-50"></div>
 
-        <div class="metrics">
-            <div class="metric-card">
-                <div class="metric-value">42</div>
-                <div class="metric-label">Problems Solved</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-value">12</div>
-                <div class="metric-label">Learning Streaks</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-value">85%</div>
-                <div class="metric-label">Progress</div>
+    <!-- Social Sidebar -->
+    <div class="fixed left-0 top-0 h-full w-64 bg-black bg-opacity-50 backdrop-filter backdrop-blur-lg p-4">
+        <div class="mb-8">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 flex items-center justify-center">
+                    <span class="text-xl font-bold">L12</span>
+                </div>
+                <div>
+                    <h3 class="font-bold">Your Progress</h3>
+                    <div class="w-32 h-2 bg-gray-700 rounded-full">
+                        <div class="w-3/4 h-full bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-pulse"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="chat-container">
-            <div class="chat-messages" id="chatMessages">
-                <div class="message ai-message">Hello! I'm your DevCoach AI. How can I help you improve your coding skills today?</div>
-            </div>
-            <div class="input-container">
-                <input type="text" class="chat-input" id="userInput" placeholder="Ask me anything about programming...">
-                <button class="send-btn" onclick="sendMessage()">Send</button>
+        <div class="space-y-4">
+            <h4 class="font-semibold">🔥 Streak: 7 days</h4>
+            <h4 class="font-semibold">🏆 Global Rank: #1,337</h4>
+            <h4 class="font-semibold">⭐ Reputation: 4,200</h4>
+        </div>
+
+        <div class="mt-8">
+            <h3 class="font-bold mb-4">Live Activity</h3>
+            <div class="space-y-3 animate-fade-in">
+                <div class="flex items-center space-x-2 text-sm">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span>Sarah just solved Python Challenge</span>
+                </div>
+                <div class="flex items-center space-x-2 text-sm">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span>Alex reached Level 20!</span>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Challenge Card -->
+            <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-6 mb-8 transform hover:scale-105 transition-all">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Daily Challenge</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-yellow-400">+500 XP</span>
+                        <div class="w-16 h-16 relative">
+                            <div class="absolute inset-0 border-4 border-yellow-400 rounded-full animate-spin-slow"></div>
+                            <div class="absolute inset-2 bg-yellow-400 bg-opacity-20 rounded-full"></div>
+                            <span class="absolute inset-0 flex items-center justify-center font-bold">30:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="code-editor bg-gray-900 rounded-lg p-4 mb-4">
+                    <pre><code class="language-python">def mystery_function(arr):
+    # Your code here
+    pass</code></pre>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <button class="bg-gradient-to-r from-purple-500 to-pink-500 px-6 py-2 rounded-lg font-semibold hover:opacity-90 transform hover:scale-105 transition-all">Submit Solution</button>
+                    <div class="flex items-center space-x-4">
+                        <button class="text-white opacity-75 hover:opacity-100">💡 Hint (50 coins)</button>
+                        <button class="text-white opacity-75 hover:opacity-100">👥 Ask Community</button>
+                        <button class="text-white opacity-75 hover:opacity-100">🎯 Share Challenge</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Showcase -->
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-4 text-center transform hover:scale-105 transition-all cursor-pointer">
+                    <div class="text-4xl mb-2">🚀</div>
+                    <h3 class="font-bold">Speed Demon</h3>
+                    <p class="text-sm opacity-75">Solve 5 challenges under 10 minutes</p>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-4 text-center transform hover:scale-105 transition-all cursor-pointer">
+                    <div class="text-4xl mb-2">🎯</div>
+                    <h3 class="font-bold">Perfect Streak</h3>
+                    <p class="text-sm opacity-75">7 days of perfect solutions</p>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-4 text-center transform hover:scale-105 transition-all cursor-pointer">
+                    <div class="text-4xl mb-2">🏆</div>
+                    <h3 class="font-bold">Top Contributor</h3>
+                    <p class="text-sm opacity-75">Help 50 other developers</p>
+                </div>
+            </div>
+
+            <!-- Social Feed -->
+            <div class="space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Community Highlights</h2>
+                <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-4 transform hover:scale-102 transition-all">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-500"></div>
+                        <div>
+                            <h4 class="font-bold">Maria G.</h4>
+                            <p class="text-sm opacity-75">Just reached Level 30! 🎉</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button class="text-sm opacity-75 hover:opacity-100">❤️ Congratulate</button>
+                        <button class="text-sm opacity-75 hover:opacity-100">💬 Comment</button>
+                        <button class="text-sm opacity-75 hover:opacity-100">🔁 Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
     <script>
-        function sendMessage() {
-            const input = document.getElementById('userInput');
-            const messagesContainer = document.getElementById('chatMessages');
-            
-            if (input.value.trim() === '') return;
-
-            // Add user message
-            const userMessage = document.createElement('div');
-            userMessage.className = 'message user-message';
-            userMessage.textContent = input.value;
-            messagesContainer.appendChild(userMessage);
-
-            // Simulate AI response
-            setTimeout(() => {
-                const aiMessage = document.createElement('div');
-                aiMessage.className = 'message ai-message';
-                aiMessage.textContent = 'I understand you\'re asking about ' + input.value + '. Let me help you with that...';
-                messagesContainer.appendChild(aiMessage);
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-            }, 1000);
-
-            input.value = '';
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        // Confetti explosion on achievements
+        function celebrateAchievement() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
         }
 
-        // Handle Enter key
-        document.getElementById('userInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
+        // Show floating achievement notification
+        function showAchievement(title, description) {
+            const notification = document.createElement('div');
+            notification.className = 'bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg p-4 mb-4 animate__animated animate__slideInRight';
+            notification.innerHTML = `
+                <h4 class="font-bold">${title}</h4>
+                <p class="text-sm">${description}</p>
+            `;
+            document.getElementById('achievements').appendChild(notification);
+            setTimeout(() => {
+                notification.classList.add('animate__slideOutRight');
+                setTimeout(() => notification.remove(), 1000);
+            }, 3000);
+        }
+
+        // Example achievement trigger
+        setTimeout(() => {
+            celebrateAchievement();
+            showAchievement('New Achievement!', 'Speed Demon: Solved challenge in record time! 🚀');
+        }, 2000);
     </script>
 </body>
 </html>
